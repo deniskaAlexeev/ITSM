@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Заявка на ошибку в ITSM</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="bg-decoration"></div>
+  
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="#6366F1"/>
+          <path d="M16 8L16 24M16 8L12 12M16 8L20 12" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16" cy="22" r="2" fill="white"/>
+        </svg>
+      </div>
+      <h1>Заявка на ошибку в ITSM</h1>
+      <p class="subtitle">Заполните форму для создания заявки об ошибке в системе</p>
+    </header>
+
+    <!-- Progress indicator -->
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Form -->
+    <form id="reportForm" class="form" novalidate>
+      
+      <!-- Section 1: Database & User Info -->
+      <fieldset class="section">
+        <legend class="section-title">
+          <span class="section-number">01</span>
+          Информация о системе
+        </legend>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="db_version" class="label">
+              Версия базы данных <span class="required">*</span>
+              <span class="tooltip">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M6 6C6 4.89543 6.89543 4 8 4C9.10457 4 10 4.89543 10 6C10 7 8 8 8 9L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="12" r="0.75" fill="currentColor"/></svg>
+                <span class="tooltip-text">Версия 25-26, 26-27 или 27-28</span>
+              </span>
+            </label>
+            <select id="db_version" name="db_version" required class="select-input">
+              <option value="" disabled selected>Выберите версию</option>
+              <option value="25-26">25–26</option>
+              <option value="26-27">26–27</option>
+              <option value="27-28">27–28</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="username" class="label">
+              Имя пользователя <span class="required">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="username" 
+              name="username" 
+              required 
+              placeholder="Иванов И.И."
+              autocomplete="off"
+              class="text-input"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="user_role" class="label">Роль пользователя</label>
+          <select id="user_role" name="user_role" class="select-input">
+            <option value="Главный диспетчер" selected>Главный диспетчер</option>
+            <option value="Диспетчер">Диспетчер</option>
+            <option value="Администратор">Администратор</option>
+            <option value="Оператор">Оператор</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <!-- Section 2: Interface -->
+      <fieldset class="section">
+        <legend class="section-title">
+          <span class="section-number">02</span>
+          Интерфейс
+        </legend>
+        
+        <div class="form-group">
+          <label for="interface_name" class="label">
+            Интерфейс <span class="required">*</span>
+            <span class="tooltip">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M6 6C6 4.89543 6.89543 4 8 4C9.10457 4 10 4.89543 10 6C10 7 8 8 8 9L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="12" r="0.75" fill="currentColor"/></svg>
+              <span class="tooltip-text">Укажите интерфейс, с которым связан вопрос или ошибка</span>
+            </span>
+          </label>
+          <input 
+            type="text" 
+            id="interface_name" 
+            name="interface_name" 
+            required 
+            placeholder="Например: Панель управления, Модуль расписания..."
+            class="text-input"
+          >
+        </div>
+      </fieldset>
+
+      <!-- Section 3: Error Details -->
+      <fieldset class="section">
+        <legend class="section-title">
+          <span class="section-number">03</span>
+          Детали ошибки
+        </legend>
+        
+        <div class="form-group">
+          <label for="error_text" class="label">
+            Текст ошибки <span class="required">*</span>
+            <span class="tooltip">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M6 6C6 4.89543 6.89543 4 8 4C9.10457 4 10 4.89543 10 6C10 7 8 8 8 9L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="12" r="0.75" fill="currentColor"/></svg>
+              <span class="tooltip-text">Скопируйте полный текст ошибки из системы</span>
+            </span>
+          </label>
+          <textarea 
+            id="error_text" 
+            name="error_text" 
+            required 
+            rows="4"
+            placeholder="Вставьте скопированный текст ошибки..."
+            class="text-area"
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="error_time" class="label">
+              Время возникновения <span class="required">*</span>
+            </label>
+            <input 
+              type="datetime-local" 
+              id="error_time" 
+              name="error_time" 
+              required 
+              class="text-input date-input"
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="label">Скриншот ошибки</label>
+            <div class="upload-area" id="uploadArea">
+              <input type="file" id="screenshotInput" name="screenshots" multiple accept="image/*" class="file-input" style="display:none;">
+              <div class="upload-placeholder" id="uploadPlaceholder">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                  <rect x="4" y="4" width="32" height="32" rx="6" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <path d="M20 14V26M14 20H26" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <p class="upload-text">Перетащите файлы сюда</p>
+                <p class="upload-hint">или нажмите для выбора</p>
+                <p class="upload-limit">Максимум 5 файлов, до 10 МБ каждый</p>
+              </div>
+              <div class="upload-preview" id="uploadPreview"></div>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Section 4: Actions Sequence -->
+      <fieldset class="section">
+        <legend class="section-title">
+          <span class="section-number">04</span>
+          Последовательность действий
+        </legend>
+        
+        <div class="form-group">
+          <label for="actions_sequence" class="label">
+            Что привело к ошибке <span class="required">*</span>
+            <span class="tooltip">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M6 6C6 4.89543 6.89543 4 8 4C9.10457 4 10 4.89543 10 6C10 7 8 8 8 9L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="12" r="0.75" fill="currentColor"/></svg>
+              <span class="tooltip-text">Опишите пошагово, какие действия вы выполняли перед возникновением ошибки</span>
+            </span>
+          </label>
+          <textarea 
+            id="actions_sequence" 
+            name="actions_sequence" 
+            required 
+            rows="5"
+            placeholder="1. Открыл модуль...\n2. Нажал кнопку...\n3. Выбрал объект...\n4. Появилась ошибка..."
+            class="text-area"
+          ></textarea>
+        </div>
+      </fieldset>
+
+      <!-- Section 5: Additional Info -->
+      <fieldset class="section">
+        <legend class="section-title">
+          <span class="section-number">05</span>
+          Дополнительная информация
+        </legend>
+        
+        <div class="form-group">
+          <label for="additional_info" class="label">
+            Подробности <span class="optional">(необязательно)</span>
+          </label>
+          <textarea 
+            id="additional_info" 
+            name="additional_info" 
+            rows="4"
+            placeholder="Ошибка возникает в каждом объекте или в определённых?\nОшибка постоянная или плавающая (возникает не каждый раз)?"
+            class="text-area"
+          ></textarea>
+        </div>
+      </fieldset>
+
+      <!-- Submit -->
+      <div class="form-actions">
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span class="btn-text">Отправить заявку</span>
+          <span class="btn-spinner" style="display:none;">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="8" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+              <path d="M10 2C5.58 2 2 5.58 2 10" stroke="white" stroke-width="2" stroke-linecap="round">
+                <animateTransform attributeName="transform" type="rotate" from="0 10 10" to="360 10 10" dur="0.8s" repeatCount="indefinite"/>
+              </path>
+            </svg>
+          </span>
+        </button>
+        <p class="form-note">Нажимая кнопку, вы подтверждаете корректность указанных данных</p>
+      </div>
+    </form>
+
+    <!-- Success message -->
+    <div class="success-message" id="successMessage" style="display:none;">
+      <div class="success-icon">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="30" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+          <path d="M20 32L28 40L44 24" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>Заявка отправлена!</h2>
+      <p>Ваша заявка успешно создана и передана специалисту.</p>
+      <button class="secondary-btn" onclick="resetForm()">Создать новую заявку</button>
+    </div>
+
+    <!-- Error message -->
+    <div class="error-message" id="errorMessage" style="display:none;">
+      <div class="error-icon">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="30" fill="#FEF2F2" stroke="#EF4444" stroke-width="2"/>
+          <path d="M32 20V36M32 40V42" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2>Ошибка отправки</h2>
+      <p id="errorText">Произошла ошибка при отправке заявки. Попробуйте ещё раз.</p>
+      <button class="secondary-btn" onclick="retrySubmit()">Попробовать снова</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
