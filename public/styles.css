@@ -2,7 +2,7 @@
    CSS Variables & Reset
    ============================================ */
 :root {
-  --color-bg: #FAFBFC;
+  --color-bg: #F8FAFC;
   --color-surface: #FFFFFF;
   --color-border: #E2E8F0;
   --color-border-focus: #6366F1;
@@ -36,6 +36,7 @@ html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -79,6 +80,12 @@ body {
   max-width: 720px;
   margin: 0 auto;
   padding: 40px 24px 60px;
+  animation: containerIn 0.5s ease;
+}
+
+@keyframes containerIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ============================================
@@ -136,6 +143,15 @@ body {
   border: none;
   margin-bottom: 28px;
   padding: 0;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition);
+}
+
+.section:hover {
+  box-shadow: var(--shadow-md);
 }
 
 .section-title {
@@ -339,6 +355,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
 }
 
 .upload-area:hover,
@@ -391,6 +408,12 @@ body {
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1.5px solid var(--color-border);
+  animation: previewIn 0.3s ease;
+}
+
+@keyframes previewIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 .preview-item img {
@@ -401,11 +424,11 @@ body {
 
 .preview-remove {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 20px;
-  height: 20px;
-  background: rgba(0,0,0,0.6);
+  top: 2px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  background: rgba(0,0,0,0.65);
   color: white;
   border: none;
   border-radius: 50%;
@@ -413,9 +436,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1;
   transition: var(--transition);
+  opacity: 0;
+}
+
+.preview-item:hover .preview-remove {
+  opacity: 1;
 }
 
 .preview-remove:hover {
@@ -547,7 +575,7 @@ body {
    ============================================ */
 @media (max-width: 600px) {
   .container {
-    padding: 24px 16px 40px;
+    padding: 20px 16px 40px;
   }
   
   .header h1 {
@@ -558,11 +586,20 @@ body {
     font-size: 15px;
   }
   
+  .section {
+    padding: 16px;
+  }
+  
   .text-input,
   .select-input,
   .text-area {
     padding: 10px 14px;
     font-size: 14px;
+  }
+  
+  .submit-btn {
+    padding: 14px 24px;
+    font-size: 15px;
   }
 }
 
@@ -584,4 +621,13 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-muted);
+}
+
+/* ============================================
+   Print styles
+   ============================================ */
+@media print {
+  .bg-decoration, .progress-bar, .submit-btn, .form-note {
+    display: none;
+  }
 }

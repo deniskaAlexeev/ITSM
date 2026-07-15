@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (field.value && field.value.trim() !== '') filled++;
     });
     const total = requiredFields.length;
-    const pct = Math.round((filled / total) * 100);
+    const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
     progressFill.style.width = pct + '%';
   }
 
@@ -42,12 +42,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // ============================================
   // File Upload Handling
   // ============================================
-  uploadArea.addEventListener('click', () => {
+  uploadArea.addEventListener('click', (e) => {
+    if (e.target.closest('.preview-remove')) return;
     screenshotInput.click();
   });
 
   screenshotInput.addEventListener('change', (e) => {
     handleFiles(e.target.files);
+    // Reset so same file can be selected again
+    screenshotInput.value = '';
   });
 
   // Drag & Drop
@@ -56,8 +59,11 @@ document.addEventListener('DOMContentLoaded', () => {
     uploadArea.classList.add('drag-over');
   });
 
-  uploadArea.addEventListener('dragleave', () => {
-    uploadArea.classList.remove('drag-over');
+  uploadArea.addEventListener('dragleave', (e) => {
+    // Only remove if actually leaving the area
+    if (!uploadArea.contains(e.relatedTarget)) {
+      uploadArea.classList.remove('drag-over');
+    }
   });
 
   uploadArea.addEventListener('drop', (e) => {
@@ -71,18 +77,40 @@ document.addEventListener('DOMContentLoaded', () => {
     const maxFiles = 5;
 
     Array.from(files).forEach(file => {
-      if (!file.type.match(/^image\/(jpeg|jpg|png|gif|webp)$/)) return;
-      if (uploadedFiles.length >= maxFiles) return;
-      if (file.size > maxSize) {
-        alert(`Файл "${file.name}" превышает 10 МБ`);
+      if (!file.type.startsWith('image/')) {
+        showFieldError(screenshotInput, 'Только изображения разрешены');
         return;
       }
-      if (!uploadedFiles.find(f => f.name === file.name && f.size === file.size)) {
+      if (uploadedFiles.length >= maxFiles) {
+        showFieldError(screenshotInput, `Максимум ${maxFiles} файлов`);
+        return;
+      }
+      if (file.size > maxSize) {
+        showFieldError(screenshotInput, `Файл "${file.name}" превышает 10 МБ`);
+        return;
+      }
+      // Check for duplicates by name + size
+      const isDuplicate = uploadedFiles.some(f => f.name === file.name && f.size === file.size);
+      if (!isDuplicate) {
         uploadedFiles.push(file);
       }
     });
 
     renderPreviews();
+  }
+
+  function showFieldError(inputEl, message) {
+    // Simple toast-like notification
+    const toast = document.createElement('div');
+    toast.textContent = message;
+    toast.style.cssText = `
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #EF4444; color: white; padding: 10px 20px; border-radius: 8px;
+      font-size: 14px; font-weight: 500; z-index: 1000; animation: fadeIn 0.3s ease;
+      box-shadow: 0 4px 12px rgba(239,68,68,0.3);
+    `;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
   }
 
   function renderPreviews() {
@@ -96,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
         item.className = 'preview-item';
         item.innerHTML = `
           <img src="${e.target.result}" alt="Скриншот ${index + 1}">
-          <button type="button" class="preview-remove" data-index="${index}">×</button>
+          <button type="button" class="preview-remove" data-index="${index}" title="Удалить">&times;</button>
         `;
         uploadPreview.appendChild(item);
       };
@@ -121,22 +149,32 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
 
     // Clear previous errors
-    form.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
-    form.querySelectorAll('.field-error').forEach(el => el.remove());
+    form.querySelectorAll('.text-input.error, .select-input.error, .text-area.error').forEach(el => {
+      el.classList.remove('error');
+    });
 
     // Validate required fields
     const requiredFields = form.querySelectorAll('[required]');
-    const errors = [];
+    const missingFields = [];
 
     requiredFields.forEach(field => {
       if (!field.value || field.value.trim() === '') {
         field.classList.add('error');
-        errors.push(field.closest('.form-group')?.querySelector('.label')?.textContent?.trim() || 'Поле');
+        const label = field.closest('.form-group')?.querySelector('.label');
+        if (label) {
+          const labelText = label.textContent.replace('*', '').replace(/\s+/g, ' ').trim();
+          missingFields.push(labelText);
+        }
       }
     });
 
-    if (errors.length > 0) {
-      showError('Заполните все обязательные поля: ' + errors.slice(0, 3).join(', '));
+    if (missingFields.length > 0) {
+      const firstMissing = form.querySelector('.text-input.error, .select-input.error, .text-area.error');
+      if (firstMissing) {
+        firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstMissing.focus();
+      }
+      showError('Заполните все обязательные поля: ' + missingFields.join(', '));
       return;
     }
 
@@ -160,23 +198,34 @@ document.addEventListener('DOMContentLoaded', () => {
         formData.append('screenshots', file);
       });
 
-      // Send to API (use env variable or default to relative path)
+      // Send to API
       const API_URL = window.API_URL || '/api/submit';
       const response = await fetch(API_URL, {
         method: 'POST',
         body: formData
       });
 
-      const result = await response.json();
+      let result;
+      try {
+        result = await response.json();
+      } catch (parseErr) {
+        throw new Error('Сервер вернул некорректный ответ');
+      }
 
       if (result.success) {
         showSuccess();
       } else {
-        showError(result.errors ? result.errors.join('; ') : result.message || 'Ошибка отправки');
+        if (result.errors && result.errors.length > 0) {
+          // Highlight specific fields
+          const errorMessages = result.errors.join(', ');
+          showError(errorMessages);
+        } else {
+          showError(result.message || 'Ошибка при отправке заявки');
+        }
       }
     } catch (error) {
       console.error('Submission error:', error);
-      showError('Не удалось подключиться к серверу. Проверьте соединение.');
+      showError('Не удалось соединиться с сервером. Проверьте интернет-соединение.');
     } finally {
       setLoading(false);
     }
@@ -214,6 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
     successMessage.style.display = 'none';
     errorMessage.style.display = 'none';
     updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   window.retrySubmit = function() {
@@ -221,6 +271,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('.progress-bar').style.display = 'block';
     errorMessage.style.display = 'none';
     updateProgress();
+    // Scroll to first error field
+    const firstError = form.querySelector('.text-input.error, .select-input.error, .text-area.error');
+    if (firstError) {
+      firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      firstError.focus();
+    }
   };
 
   // Initialize

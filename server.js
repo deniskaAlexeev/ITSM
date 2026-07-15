@@ -12,15 +12,21 @@ const PORT = process.env.PORT || 3000;
 
 // Middleware
 const allowedOrigins = process.env.ALLOWED_ORIGINS 
-  ? process.env.ALLOWED_ORIGINS.split(',') 
+  ? process.env.ALLOWED_ORIGINS.split(',').filter(Boolean) 
   : ['*'];
 
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Serve static frontend files
-app.use(express.static(path.join(__dirname, 'public')));
+// Serve static frontend files with UTF-8 encoding
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html') || filePath.endsWith('.css') || filePath.endsWith('.js')) {
+      res.setHeader('Content-Type', (filePath.endsWith('.css') ? 'text/css' : filePath.endsWith('.js') ? 'application/javascript' : 'text/html') + '; charset=utf-8');
+    }
+  }
+}));
 
 // Multer config for screenshot uploads
 const storage = multer.diskStorage({
@@ -59,33 +65,45 @@ async function sendToTelegram(data) {
     return null;
   }
 
-  const dbVersion = data.db_version || '—';
-  const username = data.username || '—';
-  const role = data.user_role || '—';
-  const interfaceName = data.interface_name || '—';
-  const errorText = data.error_text || '—';
-  const errorTime = data.error_time || '—';
-  const actionsSequence = data.actions_sequence || '—';
-  const additionalInfo = data.additional_info || '—';
+  const dbVersion = data.db_version || '-';
+  const username = data.username || '-';
+  const role = data.user_role || '-';
+  const interfaceName = data.interface_name || '-';
+  const errorText = data.error_text || '-';
+  const errorTime = data.error_time || '-';
+  const actionsSequence = data.actions_sequence || '-';
+  const additionalInfo = data.additional_info || '-';
   const screenshotPaths = data.screenshot_paths || [];
 
-  let caption = `🔴 <b>НОВАЯ ЗАЯВКА: Ошибка в ITSM</b>\n\n`;
-  caption += `━━━━━━━━━━━━━━━━━━\n`;
-  caption += `📋 <b>Информация о системе:</b>\n`;
-  caption += `   БД: ${dbVersion}\n`;
-  caption += `   Пользователь: ${username}\n`;
-  caption += `   Роль: ${role}\n\n`;
-  caption += `🖥 <b>Интерфейс:</b>\n`;
+  // Format datetime for display
+  let formattedTime = errorTime;
+  if (errorTime) {
+    try {
+      const d = new Date(errorTime);
+      if (!isNaN(d.getTime())) {
+        formattedTime = d.toLocaleString('ru-RU', {
+          day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+      }
+    } catch (e) { /* keep original */ }
+  }
+
+  let caption = `\uD83D\uDD34 <b>Заявка об ошибке в ITSM</b>\n\n`;
+  caption += `\uD83D\uDCE5 <b>Информация о системе:</b>\n`;
+  caption += `   \uD83D\uDBB7 Версия БД: ${dbVersion}\n`;
+  caption += `   \uD83D\uDC64 Пользователь: ${username}\n`;
+  caption += `   \uD83D\uDCB4 Роль: ${role}\n\n`;
+  caption += `\uD83D\uDDA5\uFE0F <b>Интерфейс:</b>\n`;
   caption += `   ${interfaceName}\n\n`;
-  caption += `⏰ <b>Время ошибки:</b>\n`;
-  caption += `   ${errorTime}\n\n`;
-  caption += `❌ <b>Текст ошибки:</b>\n`;
+  caption += `\uD83D\uDD52 <b>Время ошибки:</b>\n`;
+  caption += `   ${formattedTime}\n\n`;
+  caption += `\u274C <b>Текст ошибки:</b>\n`;
   caption += `   ${errorText}\n\n`;
-  caption += `🔄 <b>Последовательность действий:</b>\n`;
+  caption += `\uD83D\uDCCB <b>Последовательность действий:</b>\n`;
   caption += `   ${actionsSequence}\n\n`;
-  caption += `━━━━━━━━━━━━━━━━━━\n`;
-  caption += `ℹ️ <b>Доп. информация:</b>\n`;
-  caption += `   ${additionalInfo}\n`;
+  caption += `\uD83D\uDD1F <b>Доп. информация:</b>\n`;
+  caption += `   ${additionalInfo || 'Не указана'}\n`;
 
   const url = `https://api.telegram.org/bot${token}/sendMessage`;
 
@@ -170,7 +188,7 @@ app.post('/api/submit', upload.array('screenshots', 5), async (req, res) => {
       ip_address: req.ip
     };
 
-    await sendToTelegram(formData);
+    const telegramResult = await sendToTelegram(formData);
 
     // Save logs
     const logDir = path.join(__dirname, 'logs');
@@ -189,11 +207,12 @@ app.post('/api/submit', upload.array('screenshots', 5), async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Заявка успешно отправлена!'
+      message: 'Заявка успешно создана!',
+      sent_to_telegram: !!telegramResult
     });
   } catch (error) {
     console.error('Error:', error);
-    res.status(500).json({ success: false, message: 'Внутренняя ошибка сервера' });
+    res.status(500).json({ success: false, message: 'Произошла ошибка при отправке' });
   }
 });
 
@@ -203,5 +222,5 @@ app.get('/api/health', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
+  console.log(`\uD83D\uDE80 Server running on port ${PORT}`);
 });
