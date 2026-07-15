@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
 const fetch = require('node-fetch');
+const FormData = require('form-data');
 const path = require('path');
 const fs = require('fs');
 
@@ -105,15 +106,16 @@ async function sendToTelegram(data) {
     if (screenshotPaths.length > 0) {
       for (const screenshotPath of screenshotPaths) {
         if (fs.existsSync(screenshotPath)) {
-          const photoFormData = new FormData();
-          photoFormData.append('chat_id', chatId);
-          photoFormData.append('photo', fs.createReadStream(screenshotPath));
+          const form = new FormData();
+          form.append('chat_id', chatId);
+          form.append('photo', fs.createReadStream(screenshotPath));
           if (messageId) {
-            photoFormData.append('reply_to_message_id', messageId);
+            form.append('reply_to_message_id', messageId);
           }
           await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
             method: 'POST',
-            body: photoFormData
+            headers: form.getHeaders(),
+            body: form
           });
         }
       }
